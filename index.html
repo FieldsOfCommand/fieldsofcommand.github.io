@@ -203,7 +203,7 @@ pre.rep{white-space:pre-wrap;font:13px/1.45 ui-monospace,Menlo,Consolas,monospac
 <body>
 <header class="top">
   <h1>The Revolution, 1775 to 1781</h1>
-  <p>From Bunker Hill to Yorktown. Every order is final.</p><span class="topbtns"><button class="btn ghost" id="snd" aria-pressed="false">Sound off</button><button class="btn ghost" id="help">How to play</button><button class="btn ghost" id="rec">Your record</button></span>
+  <p>From Bunker Hill to Yorktown. Every order is final.</p><span class="topbtns"><button class="btn ghost" id="snd" aria-pressed="true">🔊 Sound on</button><button class="btn ghost" id="help">How to play</button><button class="btn ghost" id="rec">Your record</button></span>
 </header>
 <div id="tip" role="tooltip" hidden></div>
 <main class="game">
@@ -1267,7 +1267,7 @@ function choose(i){
  s.res=o.fx(s)||'';s.t+=sc.dt||0;if(B.combat.includes(s.sc))s.press+=2*lv(s,'knox')+lv(s,'morgan');if(!s.end&&sc.after)sc.after(s);soft(s,before);
  s.got=typeof o.r==='function'?o.r(before):o.r;s.why=o.why;fortune(s);s.stars+=s.got;s.max+=3;if(o.h)s.hist++;s.n++;
  norm(s);s.blog.push({c:clock(before.t).split(',')[0],o:o.l,r:s.got});s.pick=i;s.ph='result';
- aiAfterOrder();render();fire();
+ aiAfterOrder();render();fire();if(!B.combat.includes(s.sc))drums(0,.5);
 }
 function foeMove(s){if(!B.foe)return;const el=B.foe.moves.map((m,i)=>[m,i]).filter(([m,i])=>!s.fused.includes(i)&&m.c(s));const r=aiReq['f'+s.bi+':'+s.sc],ai=r&&r.val;if(!(el.length||ai)||!roll(FOEP[s.diff]))return;
  if(ai&&ai.pick<0){applyEff(s,ai.eff);s.fev={t:ai.text,e:effText(ai.eff),ai:1}}else{const [m,i]=el[ai?ai.pick:0]||el[0]||[];if(!m)return;s.fused.push(i);m.fx(s);norm(s);s.fev={t:ai&&ai.text?ai.text:m.t,e:m.e}}s.flog.push(s.fev.t)}
@@ -1286,8 +1286,8 @@ document.addEventListener('focusin',e=>{const el=e.target.closest('.tipme');if(e
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
 addEventListener('scroll',hideTip,true);
 /* ---------- sound ---------- */
-let AC=null,soundOn=false,nbuf=null;try{soundOn=localStorage.getItem('campaign1776.sound')==='on'}catch(e){}
-const sndBtn=document.getElementById('snd');const sndLabel=()=>{sndBtn.textContent=soundOn?'Sound on':'Sound off';sndBtn.setAttribute('aria-pressed',soundOn)};sndLabel();
+let AC=null,soundOn=true,nbuf=null;try{soundOn=localStorage.getItem('campaign1776.sound')!=='off'}catch(e){}
+const sndBtn=document.getElementById('snd');const sndLabel=()=>{sndBtn.textContent=soundOn?'🔊 Sound on':'🔇 Sound off';sndBtn.setAttribute('aria-pressed',soundOn)};sndLabel();
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;nbuf=AC.createBuffer(1,n,n);const d=nbuf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}catch(e){AC=null}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 sndBtn.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('campaign1776.sound',soundOn?'on':'off')}catch(e){}sndLabel();if(soundOn&&ac())drums(0,1.2)};
 function noise(at,dur,type,freq,vol,q){const a=AC,src=a.createBufferSource();src.buffer=nbuf;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0008,at+dur);src.connect(f).connect(g).connect(a.destination);src.start(at,Math.random()*.5);src.stop(at+dur+.05)}
